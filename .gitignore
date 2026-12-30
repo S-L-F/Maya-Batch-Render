@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# IDE
+.idea/
+.vscode/
+
+# Build output
+build/
+dist/
+*.exe
+*.zip
+
+# Temp, screenshots, backups
+.tmp/
+.screenshots/
+his/
+images/
+
+# Test scenes and local render scripts
+*.ma
+*.mb
+1.bat
+
+# Logs and local notes
+*.log
+记录.txt
+
+# Local runtime config, presets and task history
+config/*.json
+
+# OS
+Thumbs.db
+Desktop.ini
