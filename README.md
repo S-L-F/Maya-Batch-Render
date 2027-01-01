@@ -140,20 +140,3 @@ python -m PyInstaller --clean Maya_Batch_Render.spec
 | 改 Deadline 提交参数 | `core/deadline_submitter.py` 的 `build_job_info` / `build_plugin_info` / `submit_job` |
 | 改软件内置「使用说明」 | 编辑 `manual_html.py` 里的 `MANUAL_HTML` 字符串；程序内打开逻辑在 `main.py` 的 `_on_open_manual`（写入系统临时目录 `render_r_manual.html` 并用浏览器打开） |
 | 改单实例行为 / 托盘行为 | `main.py` 末尾 `__main__` 块（`SINGLE_INSTANCE_KEY`、`QLocalServer` 名称为 `MayaBatchRender.SingleInstance.v1`）及 `RenderManager` 的 `closeEvent` / `_on_session_end` |
-
----
-
-## 7. 开发与调试建议
-
-1. **线程安全**：`RenderManager` 里大量耗时操作已经放在 `QThread` 或独立子进程。新增后台任务时请继承 `QThread` 并通过 `pyqtSignal` 更新界面，不要在工作线程里直接调用 `setText` / `setItem` 等 GUI 方法。
-2. **子进程与 GIL**：大 `.ma` 文件的正则解析不要直接放进 `QThread` 跑在 GUI 进程内，Python 正则与字符串处理会一直占着 GIL 导致界面掉帧；复用 `parse_process.py` 的常驻子进程机制。
-3. **环境隔离**：修改环境变量传递逻辑前，先理解 `core/original_env.py` 为什么要在 `import PyQt5` 之前保存并清理 Qt 相关环境变量（`QT_QPA_PLATFORM_PLUGIN_PATH` 等），否则容易和 Maya 自带 Qt 或第三方渲染器插件冲突。
-4. **编码与路径**：源码与 JSON 统一 UTF-8；传给 Maya 的路径建议统一转为正斜杠 `/`（参考 `RenderTask._normalize_path`），正则解析时同时兼容正斜杠和反斜杠。
-5. **自测场景**：仓库不附带测试工程。本地验证时可把测试用的 `.ma`/`.mb`、日志和临时输出放在项目目录（`.gitignore` 已全局忽略 `*.ma`、`*.mb`、`*.log`、`images/`、`.tmp/`），正常执行 `git add` / `git push` 不会把测试文件推到 GitHub。
-6. **提交更新**：改完后执行：
-   ```bash
-   git add -A
-   git status   # 确认没有混入敏感配置或大文件
-   git commit -m "说明本次修改"
-   git push
-   ```
